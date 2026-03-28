@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>氧化物方程式·浴火挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #5e0b0b 0%, #8b1a1a 100%);
+            font-family: system-ui, 'Segoe UI', 'Poppins', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .game-container {
+            max-width: 550px;
+            width: 100%;
+            background: linear-gradient(135deg, #fff5e6, #ffe6dd);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px #ffb347 inset;
+            overflow: hidden;
+        }
+
+        .game-header {
+            background: linear-gradient(95deg, #b52e0e, #7a1a05);
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            border-bottom: 4px solid #ffc857;
+        }
+
+        .game-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ffecb3;
+            text-shadow: 2px 2px 0 #5a1a05;
+        }
+
+        .game-header p {
+            color: #ffd89a;
+            font-weight: 500;
+            font-size: 0.75rem;
+            margin-top: 0.3rem;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: #fbe9e3;
+            padding: 0.6rem 1.2rem;
+            border-bottom: 1px solid #ffbc8c;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .level-badge {
+            background: #b32d0e;
+            padding: 0.25rem 0.8rem;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.8rem;
+            box-shadow: inset 0 -1px 0 #5a1a05;
+        }
+
+        .question-track {
+            background: #f5d3b3;
+            padding: 0.25rem 0.8rem;
+            border-radius: 40px;
+            color: #6b2e1a;
+            font-size: 0.8rem;
+        }
+
+        .quiz-area {
+            padding: 1.5rem 1.2rem 1.5rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            border-left: 6px solid #e34d2c;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d1a0c;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin: 1.2rem 0 1rem;
+        }
+
+        .option {
+            background: #fef6e8;
+            border: 2px solid #ffc5a0;
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-family: 'Courier New', 'SF Mono', monospace;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .option:active {
+            transform: scale(0.98);
+            background: #ffe1c7;
+        }
+
+        .option.selected {
+            background: #ffdbb5;
+            border-color: #c0391c;
+            box-shadow: 0 2px 6px rgba(192, 57, 28, 0.2);
+        }
+
+        .option-prefix {
+            font-weight: 800;
+            background: #d97846;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            color: white;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-prefix {
+            background: #b32d0e;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.3;
+        }
+
+        .action-btn {
+            background: #c73f1e;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 3rem;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+            box-shadow: 0 3px 0 #6a2a12;
+            transition: 0.05s linear;
+        }
+
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #6a2a12;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 0.7rem;
+            border-radius: 2rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: #f1e4db;
+            color: #4e2e1e;
+        }
+
+        .feedback.correct {
+            background: #b1d8a8;
+            color: #1f4f1a;
+            border-left: 5px solid #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #f3cfc1;
+            color: #a1220a;
+            border-left: 5px solid #c62828;
+        }
+
+        .reset-area {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .reset-link {
+            background: none;
+            border: none;
+            color: #b34a2a;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.5rem;
+        }
+
+        footer {
+            background: #f5d5c0;
+            padding: 0.6rem;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #9b4b2c;
+        }
+
+        .congrats {
+            text-align: center;
+            padding: 1.8rem 1rem;
+            background: #fff1e0;
+            border-radius: 1.5rem;
+            animation: pulse 0.5s ease;
+            margin-top: 0.5rem;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.98); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .congrats h2 {
+            color: #c13b1a;
+            font-size: 1.7rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                border-radius: 1.5rem;
+            }
+            .quiz-area {
+                padding: 1rem;
+            }
+            .question-card {
+                padding: 1rem;
+            }
+            .option {
+                padding: 0.65rem 0.9rem;
+            }
+            .action-btn {
+                padding: 0.7rem;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <div class="game-header">
+        <h1>🔥 氧化物·浴火挑战 🔥</h1>
+        <p>答错一题，重燃第一关 | 三关浴火，方得真知</p>
+    </div>
+    <div class="status-bar">
+        <span class="level-badge" id="levelBadge">第 1 / 3 关</span>
+        <span class="question-track" id="questionTrack">第1题 / 共3题</span>
+    </div>
+    <div class="quiz-area" id="quizArea">
+        <div class="question-card">
+            <div class="question-text" id="questionText">加载题目中...</div>
+            <div class="options" id="optionsContainer"></div>
+            <button class="action-btn" id="submitBtn">⚡ 确认答案 ⚡</button>
+            <div id="feedback" class="feedback"></div>
+        </div>
+        <div class="reset-area">
+            <button class="reset-link" id="forceResetBtn">⟳ 重新开始（重置所有进度）</button>
+        </div>
+    </div>
+    <footer>
+        💡 规则：每关随机3道题，全部正确进入下一关；答错任意一题则从第一关重来。
+    </footer>
+</div>
+
+<script>
+    // ======================== 题库 ========================
+    // 第一关：题目中已无括号提示（选项内无括号）
+    const level1Pool = [
+        {
+            text: "🔥 下列物质中，属于酸性氧化物的是？",
+            options: ["A. CaO", "B. CO₂", "C. CuO", "D. Al₂O₃"],
+            correct: 1,
+            explanation: "✅ CO₂能与碱反应生成碳酸盐，是酸性氧化物。CaO、CuO是碱性氧化物，Al₂O₃是两性氧化物。"
+        },
+        {
+            text: "📝 二氧化硫与氢氧化钙反应的化学方程式是？",
+            options: ["A. SO₂ + Ca(OH)₂ = CaSO₃↓ + H₂O", "B. SO₂ + Ca(OH)₂ = CaSO₄ + H₂O", "C. 2SO₂ + Ca(OH)₂ = Ca(HSO₃)₂", "D. SO₂ + Ca(OH)₂ = CaSO₃ + H₂O₂"],
+            correct: 0,
+            explanation: "✓ SO₂是酸性氧化物，与碱生成亚硫酸钙沉淀和水：SO₂ + Ca(OH)₂ = CaSO₃↓ + H₂O。"
+        },
+        {
+            text: "⚡ 下列哪种氧化物与水反应生成碱？",
+            options: ["A. SiO₂", "B. CO₂", "C. Na₂O", "D. SO₃"],
+            correct: 2,
+            explanation: "Na₂O是碱性氧化物，与水反应生成NaOH；SiO₂不溶于水，CO₂、SO₃生成酸。"
+        },
+        {
+            text: "🧪 属于碱性氧化物的是？",
+            options: ["A. Mn₂O₇", "B. P₂O₅", "C. MgO", "D. Cl₂O₇"],
+            correct: 2,
+            explanation: "MgO是碱性氧化物，能与酸反应生成盐和水；其余为酸性氧化物。"
+        },
+        {
+            text: "📐 氧化钾与水反应的方程式正确的是？",
+            options: ["A. K₂O + H₂O = 2KOH", "B. K₂O + H₂O = KOH + H₂", "C. K₂O + 2H₂O = 2KOH + O₂", "D. K₂O + H₂O = K₂O₂ + H₂"],
+            correct: 0,
+            explanation: "K₂O是活泼金属氧化物，与水剧烈反应生成氢氧化钾：K₂O + H₂O = 2KOH。"
+        },
+        {
+            text: "💥 下列属于两性氧化物的是？",
+            options: ["A. Al₂O₃", "B. CO", "C. Fe₂O₃", "D. CaO"],
+            correct: 0,
+            explanation: "Al₂O₃既能与酸反应又能与碱反应，是典型两性氧化物。"
+        }
+    ];
+
+    // 第二关：选项内无括号提示
+    const level2Pool = [
+        {
+            text: "🧪 氧化铁与稀硫酸反应的化学方程式是？",
+            options: ["A. Fe₂O₃ + H₂SO₄ = FeSO₄ + H₂O", "B. Fe₂O₃ + 3H₂SO₄ = Fe₂(SO₄)₃ + 3H₂O", "C. 2Fe₂O₃ + 3H₂SO₄ = 2Fe₂(SO₄)₃ + 3H₂↑", "D. Fe₂O₃ + 2H₂SO₄ = 2FeSO₄ + H₂O₂"],
+            correct: 1,
+            explanation: "✅ Fe₂O₃是碱性氧化物，与酸生成铁(III)盐和水：Fe₂O₃ + 3H₂SO₄ = Fe₂(SO₄)₃ + 3H₂O。"
+        },
+        {
+            text: "🏔️ 二氧化硅与氢氧化钠溶液反应的方程式是？",
+            options: ["A. SiO₂ + NaOH = Na₂SiO₃ + H₂O", "B. SiO₂ + 2NaOH = Na₂SiO₃ + H₂O", "C. SiO₂ + NaOH = Na₂SiO₄ + H₂", "D. SiO₂ + 2NaOH = Na₂SiO₄ + H₂O"],
+            correct: 1,
+            explanation: "SiO₂是酸性氧化物，与碱生成硅酸钠和水：SiO₂ + 2NaOH = Na₂SiO₃ + H₂O。"
+        },
+        {
+            text: "🔴 氧化铜与盐酸反应的化学方程式正确的是？",
+            options: ["A. CuO + HCl = CuCl₂ + H₂O", "B. CuO + 2HCl = CuCl₂ + H₂O", "C. CuO + HCl = CuCl + H₂O", "D. CuO + 2HCl = CuCl₂ + H₂↑"],
+            correct: 1,
+            explanation: "CuO是碱性氧化物，与盐酸发生复分解：CuO + 2HCl = CuCl₂ + H₂O。"
+        },
+        {
+            text: "🌊 氧化钙与水反应生成熟石灰，方程式为？",
+            options: ["A. CaO + H₂O = Ca(OH)₂", "B. 2CaO + H₂O = 2CaOH", "C. CaO + H₂O = CaO₂H₂", "D. CaO + H₂O = Ca(OH)₂ + H₂"],
+            correct: 0,
+            explanation: "CaO是碱性氧化物，与水剧烈反应：CaO + H₂O = Ca(OH)₂。"
+        },
+        {
+            text: "⚗️ 三氧化硫与氢氧化钡反应生成白色沉淀，方程式是？",
+            options: ["A. SO₃ + Ba(OH)₂ = BaSO₄↓ + H₂O", "B. SO₃ + Ba(OH)₂ = BaSO₃↓ + H₂O", "C. 2SO₃ + Ba(OH)₂ = Ba(HSO₄)₂", "D. SO₃ + Ba(OH)₂ = BaSO₄ + H₂O₂"],
+            correct: 0,
+            explanation: "SO₃是酸性氧化物，与碱生成硫酸钡沉淀和水：SO₃ + Ba(OH)₂ = BaSO₄↓ + H₂O。"
+        },
+        {
+            text: "🔥 氧化银与硝酸反应的方程式是？",
+            options: ["A. Ag₂O + 2HNO₃ = 2AgNO₃ + H₂O", "B. Ag₂O + HNO₃ = AgNO₃ + H₂O", "C. Ag₂O + 2HNO₃ = 2AgNO₃ + H₂↑", "D. Ag₂O + 2HNO₃ = Ag₂(NO₃)₂ + H₂O"],
+            correct: 0,
+            explanation: "Ag₂O是碱性氧化物，与硝酸生成硝酸银和水：Ag₂O + 2HNO₃ = 2AgNO₃ + H₂O。"
+        }
+    ];
+
+    // 第三关：题目文本中保留必要的化学式提示，但选项内无括号（已全部移除括号内容）
+    const level3Pool = [
+        {
+            text: "🧪 七氧化二氯(Cl₂O₇)是高氯酸酐，它与水反应的化学方程式正确的是？",
+            options: ["A. Cl₂O₇ + H₂O = 2HClO₄", "B. Cl₂O₇ + H₂O = 2HClO₃", "C. Cl₂O₇ + 2H₂O = 2HClO₄ + H₂", "D. Cl₂O₇ + H₂O = HClO₄ + O₂"],
+            correct: 0,
+            explanation: "✨ Cl₂O₇是酸性氧化物，与水化合生成高氯酸：Cl₂O₇ + H₂O = 2HClO₄。"
+        },
+        {
+            // 修改后的题目：不直接给出V₂O₅，而是描述性语句，选项中也已无括号
+            text: "🧪 已知某种含钒元素的氧化物，能与酸/碱（是酸是碱未知）反应，生成正钒酸钠(Na₃VO₄)和水，正确的方程式是？",
+            options: [
+                "A. V₂O₅ + 2NaOH = 2NaVO₃ + H₂O",
+                "B. V₂O₅ + 6NaOH = 2Na₃VO₄ + 3H₂O",
+                "C. V₂O₅ + NaOH = NaVO₃ + H₂O",
+                "D. V₂O₅ + 4NaOH = 2Na₂VO₄ + 2H₂O"
+            ],
+            correct: 1,
+            explanation: "🔬 该氧化物实际为V₂O₅（五氧化二钒），是酸性氧化物，与碱反应生成正盐：V₂O₅ + 6NaOH = 2Na₃VO₄ + 3H₂O。"
+        },
+        {
+            text: "💧 五氧化二磷(P₂O₅)是常见的酸性氧化物，它与足量热水反应的方程式是？",
+            options: ["A. P₂O₅ + 3H₂O = 2H₃PO₄", "B. P₂O₅ + H₂O = 2HPO₃", "C. P₂O₅ + 2H₂O = H₄P₂O₇", "D. P₂O₅ + H₂O = P₂O₄ + H₂O₂"],
+            correct: 0,
+            explanation: "P₂O₅与热水反应生成磷酸：P₂O₅ + 3H₂O = 2H₃PO₄。"
+        },
+        {
+            text: "🔥 高锰酸酐(Mn₂O₇)与水反应生成高锰酸，方程式为？",
+            options: ["A. Mn₂O₇ + H₂O = 2HMnO₄", "B. Mn₂O₇ + 2H₂O = 2H₂MnO₄", "C. Mn₂O₇ + H₂O = HMnO₄ + O₂", "D. Mn₂O₇ + 3H₂O = 2H₃MnO₅"],
+            correct: 0,
+            explanation: "Mn₂O₇是强酸性氧化物，与水剧烈反应：Mn₂O₇ + H₂O = 2HMnO₄。"
+        },
+        {
+            text: "🌪️ 七氧化二氯(Cl₂O₇)与氢氧化钠溶液反应的产物是？(选择正确方程式)",
+            options: ["A. Cl₂O₇ + 2NaOH = 2NaClO₄ + H₂O", "B. Cl₂O₇ + NaOH = NaClO₄ + H₂O", "C. Cl₂O₇ + 2NaOH = 2NaClO₃ + H₂O", "D. Cl₂O₇ + 2NaOH = NaClO₄ + H₂O₂"],
+            correct: 0,
+            explanation: "酸性氧化物与碱生成高氯酸盐：Cl₂O₇ + 2NaOH = 2NaClO₄ + H₂O。"
+        }
+    ];
+
+    // ----------------------------- 游戏状态 ---------------------------------
+    let currentLevel = 0;
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let selectedOption = null;
+    let waitingForNext = false;
+    let gameActive = true;
+
+    const levelBadge = document.getElementById('levelBadge');
+    const questionTrack = document.getElementById('questionTrack');
+    const questionTextDiv = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const submitBtn = document.getElementById('submitBtn');
+    const forceResetBtn = document.getElementById('forceResetBtn');
+    const feedbackDiv = document.getElementById('feedback');
+    const quizAreaDiv = document.getElementById('quizArea');
+
+    function getRandomQuestions(pool, n = 3) {
+        const shuffled = [...pool];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, n);
+    }
+
+    function fullReset() {
+        currentLevel = 0;
+        currentQuestionIndex = 0;
+        selectedOption = null;
+        waitingForNext = false;
+        gameActive = true;
+        currentQuestions = getRandomQuestions(level1Pool, 3);
+        renderLevelInfo();
+        renderCurrentQuestion();
+        const existingCongrats = document.querySelector('.congrats');
+        if (existingCongrats) existingCongrats.remove();
+        const quizCard = document.querySelector('.question-card');
+        if (quizCard) quizCard.style.display = 'block';
+        feedbackDiv.innerHTML = "";
+        feedbackDiv.className = "feedback";
+    }
+
+    function advanceToNextLevel() {
+        if (currentLevel + 1 < 3) {
+            currentLevel++;
+            currentQuestionIndex = 0;
+            selectedOption = null;
+            waitingForNext = false;
+            if (currentLevel === 1) {
+                currentQuestions = getRandomQuestions(level2Pool, 3);
+            } else if (currentLevel === 2) {
+                currentQuestions = getRandomQuestions(level3Pool, 3);
+            }
+            renderLevelInfo();
+            renderCurrentQuestion();
+            feedbackDiv.innerHTML = "🎉 恭喜进入下一关！ 🎉";
+            feedbackDiv.className = "feedback correct";
+            setTimeout(() => {
+                if (feedbackDiv.innerHTML.includes("恭喜进入下一关")) feedbackDiv.innerHTML = "";
+            }, 2000);
+        } else {
+            gameWin();
+        }
+    }
+
+    function gameWin() {
+        gameActive = false;
+        const quizCard = document.querySelector('.question-card');
+        if (quizCard) quizCard.style.display = 'none';
+        const congratsDiv = document.createElement('div');
+        congratsDiv.className = 'congrats';
+        congratsDiv.innerHTML = `
+            <h2>🎉 恭喜通关！ 🎉</h2>
+            <p style="font-size:1rem; margin:0.8rem 0;">🔥 浴火重生，氧化物方程尽在掌握 🔥</p>
+            <p style="color:#b34a2a; font-size:0.85rem;">你已成功掌握陌生方程式的推断技巧！</p>
+            <button class="action-btn" id="playAgainBtn" style="margin-top:1.2rem; background:#b73c1a;">🔥 再次挑战 🔥</button>
+        `;
+        quizAreaDiv.appendChild(congratsDiv);
+        const playAgain = document.getElementById('playAgainBtn');
+        if (playAgain) {
+            playAgain.addEventListener('click', () => {
+                congratsDiv.remove();
+                const card = document.querySelector('.question-card');
+                if (card) card.style.display = 'block';
+                fullReset();
+            });
+        }
+    }
+
+    function renderLevelInfo() {
+        const levelNames = ["第 1 关 · 酸性/碱性基础", "第 2 关 · 常见成盐反应", "第 3 关 · 陌生物质挑战"];
+        levelBadge.innerHTML = `${levelNames[currentLevel]}  ${currentLevel+1}/3`;
+        const total = currentQuestions.length;
+        questionTrack.innerText = `第 ${currentQuestionIndex+1} 题 / 共 ${total} 题`;
+    }
+
+    function renderCurrentQuestion() {
+        if (!gameActive) return;
+        if (!currentQuestions.length) {
+            fullReset();
+            return;
+        }
+        const q = currentQuestions[currentQuestionIndex];
+        questionTextDiv.innerHTML = q.text;
+        optionsContainer.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'option';
+            if (selectedOption === idx) optionDiv.classList.add('selected');
+            const prefixSpan = document.createElement('span');
+            prefixSpan.className = 'option-prefix';
+            prefixSpan.innerText = String.fromCharCode(65+idx);
+            const textSpan = document.createElement('span');
+            textSpan.className = 'option-text';
+            textSpan.innerHTML = opt;
+            optionDiv.appendChild(prefixSpan);
+            optionDiv.appendChild(textSpan);
+            optionDiv.addEventListener('click', (e) => {
+                if (waitingForNext || !gameActive) return;
+                document.querySelectorAll('.option').forEach(optDiv => optDiv.classList.remove('selected'));
+                optionDiv.classList.add('selected');
+                selectedOption = idx;
+            });
+            optionsContainer.appendChild(optionDiv);
+        });
+        submitBtn.disabled = false;
+        renderLevelInfo();
+    }
+
+    function handleSubmit() {
+        if (!gameActive) {
+            feedbackDiv.innerHTML = "游戏已结束，请点击重新开始。";
+            return;
+        }
+        if (waitingForNext) {
+            feedbackDiv.innerHTML = "请等待题目刷新...";
+            return;
+        }
+        if (selectedOption === null) {
+            feedbackDiv.innerHTML = "🔥 请先选择一个答案！";
+            feedbackDiv.className = "feedback wrong";
+            return;
+        }
+        const q = currentQuestions[currentQuestionIndex];
+        const isCorrect = (selectedOption === q.correct);
+        if (isCorrect) {
+            feedbackDiv.innerHTML = `✅ 漂亮！ ${q.explanation}`;
+            feedbackDiv.className = "feedback correct";
+            waitingForNext = true;
+            const isLastInLevel = (currentQuestionIndex + 1 === currentQuestions.length);
+            if (isLastInLevel) {
+                if (currentLevel + 1 < 3) {
+                    advanceToNextLevel();
+                    waitingForNext = false;
+                    selectedOption = null;
+                } else {
+                    advanceToNextLevel();
+                    waitingForNext = false;
+                    selectedOption = null;
+                }
+            } else {
+                currentQuestionIndex++;
+                selectedOption = null;
+                renderCurrentQuestion();
+                waitingForNext = false;
+            }
+        } else {
+            // 错误时显示“答错！”字样
+            feedbackDiv.innerHTML = `❌ 答错！正确答案是 ${String.fromCharCode(65+q.correct)}。 ${q.explanation} 别灰心，从头再来！`;
+            feedbackDiv.className = "feedback wrong";
+            const container = document.querySelector('.game-container');
+            container.style.transform = 'translateX(3px)';
+            setTimeout(() => { container.style.transform = ''; }, 100);
+            fullReset();
+            waitingForNext = false;
+            selectedOption = null;
+        }
+    }
+
+    forceResetBtn.addEventListener('click', () => {
+        fullReset();
+        feedbackDiv.innerHTML = "🏁 已重置，从第一关浴火重生！";
+        feedbackDiv.className = "feedback";
+    });
+
+    submitBtn.addEventListener('click', handleSubmit);
+
+    function init() {
+        currentQuestions = getRandomQuestions(level1Pool, 3);
+        fullReset();
+    }
+    init();
+</script>
+</body>
+</html>
